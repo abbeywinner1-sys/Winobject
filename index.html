@@ -2,16 +2,89 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Objectifs">
 <title>Objectifs 2027</title>
 <style>
-  body { font-family: -apple-system, sans-serif; text-align: center; padding: 60px 20px; }
+  :root { color-scheme: light dark; --accent: #2563eb; }
+  body { margin: 0; font-family: -apple-system, sans-serif; }
+  main { padding: calc(env(safe-area-inset-top) + 24px) 20px 110px; }
+  h1 { margin: 0 0 16px; }
+  ul { list-style: none; padding: 0; }
+  li { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #8884; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: Canvas;
+        border-top: 1px solid #8884; padding-bottom: env(safe-area-inset-bottom); }
+  nav button { flex: 1; border: 0; background: none; padding: 18px 0; font: inherit; font-size: 13px; color: #888; }
+  nav button.actif { color: var(--accent); font-weight: 700; }
 </style>
 </head>
 <body>
-  <h1>Mes objectifs 2027</h1>
-  <p>Mon appli est en ligne !</p>
+<main>
+  <section id="aujourdhui">
+    <h1>Aujourd’hui</h1>
+    <p id="date"></p>
+    <ul id="du-jour"></ul>
+  </section>
+
+  <section id="semaine" hidden>
+    <h1>Ma semaine</h1>
+    <ul id="liste-semaine"></ul>
+  </section>
+
+  <section id="objectifs" hidden>
+    <h1>Mes objectifs</h1>
+    <ul>
+      <li><span>Lecture (30 min)</span><span>2×/semaine</span></li>
+      <li><span>Gym</span><span>2×/semaine</span></li>
+      <li><span>Natation</span><span>2×/semaine</span></li>
+      <li><span>Piano et chant</span><span>2×/semaine</span></li>
+    </ul>
+  </section>
+
+  <section id="progres" hidden>
+    <h1>Mes progrès</h1>
+    <p>Les compteurs arriveront bientôt.</p>
+  </section>
+</main>
+
+<nav>
+  <button data-ecran="aujourdhui" class="actif">Aujourd’hui</button>
+  <button data-ecran="semaine">Semaine</button>
+  <button data-ecran="objectifs">Objectifs</button>
+  <button data-ecran="progres">Progrès</button>
+</nav>
+
+<script>
+  // Semaine type, du lundi au dimanche
+  const jours = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const semaine = [["Gym"], ["Natation"], ["Piano et chant"], ["Gym"], ["Natation"],
+                   ["Piano et chant", "Lecture"], ["Lecture", "Préparer la semaine"]];
+
+  function ligne(liste, gauche, droite) {
+    const li = document.createElement("li");
+    for (const texte of [gauche, droite]) {
+      const span = document.createElement("span");
+      span.textContent = texte;
+      li.appendChild(span);
+    }
+    document.getElementById(liste).appendChild(li);
+  }
+
+  jours.forEach((jour, i) => ligne("liste-semaine", jour, semaine[i].join(", ")));
+
+  const maintenant = new Date();
+  document.getElementById("date").textContent =
+    maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  // getDay() commence au dimanche : on décale pour commencer au lundi
+  semaine[(maintenant.getDay() + 6) % 7].forEach(a => ligne("du-jour", a, ""));
+
+  const boutons = document.querySelectorAll("nav button");
+  boutons.forEach(bouton => bouton.addEventListener("click", () => {
+    boutons.forEach(b => b.classList.toggle("actif", b === bouton));
+    document.querySelectorAll("section").forEach(s => s.hidden = s.id !== bouton.dataset.ecran);
+    window.scrollTo(0, 0);
+  }));
+</script>
 </body>
 </html>
